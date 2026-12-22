@@ -1,0 +1,35 @@
+# WindRunner 🌬️
+
+An open-source public transport app for Slovenia: **SŽ trains** and **Nomago buses** in one place.
+
+<p>
+  <img src="docs/home-light.jpg" width="260" alt="Home screen in light mode: search and two saved routes with the next departures">
+  <img src="docs/home-dark.jpg" width="260" alt="The same home screen in dark mode">
+</p>
+
+- Next departures for the routes you save, with a countdown
+- Direct trips and journeys with a change, for any day
+- Works offline: the timetable is inside the app
+- Light and dark mode, English and Slovenian
+
+> Not affiliated with Slovenske železnice or Nomago.
+> Timetable data: DUJPP / NAP Slovenija, CC BY-SA 4.0.
+
+## What's here
+| Folder | What it is |
+|---|---|
+| [`app/`](app/README.md) | The phone app (Expo, React Native, TypeScript) |
+| [`server/`](server/README.md) | Optional small server for live delays. It needs your own NAP account; without it the app works, just without delays |
+
+## Try it
+You need [Node.js](https://nodejs.org) and the **Expo Go** app on your phone.
+```powershell
+git clone https://github.com/TjasPugelj/WindRunner.git
+cd WindRunner/app
+npm install
+npx expo start
+```
+Scan the QR code with your phone (same Wi-Fi as the PC).
+
+## Licence
+Code: [MIT](LICENSE). Timetable data in `app/assets/data/`: CC BY-SA 4.0, © DUJPP.

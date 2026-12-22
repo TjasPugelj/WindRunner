@@ -1,0 +1,19 @@
+# Only the app, the server and the files listed here belong in the repository.
+# Everything else in this folder (downloads, PDFs, raw data) stays on the PC.
+/*
+!/.gitignore
+!/README.md
+!/LICENSE
+!/docs/
+!/app/
+!/server/
+
+node_modules/
+.env
+.env.*
+!.env.example
+*.zip
+*.xml
+/app/data/raw
+/netex
+!/server/test/fixtures/*.xml

@@ -1,0 +1,57 @@
+<ServiceDelivery xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="http://www.siri.org.uk/siri">
+  <ResponseTimestamp>2023-08-30T07:19:59.0291941+02:00</ResponseTimestamp>
+  <VehicleMonitoringDelivery>
+    <ResponseTimestamp>2023-08-30T07:19:59.0291941+02:00</ResponseTimestamp>
+    <VehicleActivity>
+      <RecordedAtTime>2023-08-30T07:19:35</RecordedAtTime>
+      <ValidUntilTime>2023-08-30T07:29:35</ValidUntilTime>
+      <MonitoredVehicleJourney>
+        <LineRef>SI:SI0:Line:00000000-1177-0007-0000-00000000b32c:IJPP</LineRef>
+        <JourneyPatternRef>SI:SI0:ServiceJourneyPattern:00000000-1177-0008-0000-000000045ccd:IJPP</JourneyPatternRef>
+        <JourneyPatternName>Maribor AP(30) 4 569</JourneyPatternName>
+        <VehicleMode>bus</VehicleMode>
+        <RouteRef>SI:SI0:Route:00000000-1177-0008-0000-000000045ccd:IJPP</RouteRef>
+        <PublishedLineName>Jiršovci - Maribor AP (1170)</PublishedLineName>
+        <OperatorRef>SI:SI0:Operator:00000000-1177-0001-0000-000000000463:IJPP</OperatorRef>
+        <VehicleJourneyName>Maribor AP(30) 3 569</VehicleJourneyName>
+        <Monitored>true</Monitored>
+        <VehicleLocation>
+          <Longitude>15.652645</Longitude>
+          <Latitude>46.55489</Latitude>
+        </VehicleLocation>
+        <Bearing>300</Bearing>
+        <VehicleJourneyRef>SI:SI0:ServiceJourney:00000000-1177-0008-0000-000000045cd2:IJPP</VehicleJourneyRef>
+        <VehicleRef>950039</VehicleRef>
+        <JourneyParts>
+          <JourneyPartInfo><JourneyPartRef>SI:SI0:ServiceLink:00000000-1177-0003-0011-463800113ceb:IJPP</JourneyPartRef></JourneyPartInfo>
+          <JourneyPartInfo><JourneyPartRef>SI:SI0:ServiceLink:00000000-1177-0003-0011-463600114638:IJPP</JourneyPartRef></JourneyPartInfo>
+          <JourneyPartInfo><JourneyPartRef>SI:SI0:ServiceLink:00000000-1177-0003-0011-463900114636:IJPP</JourneyPartRef></JourneyPartInfo>
+          <JourneyPartInfo><JourneyPartRef>SI:SI0:ServiceLink:00000000-1177-0003-0011-290600114639:IJPP</JourneyPartRef></JourneyPartInfo>
+          <JourneyPartInfo><JourneyPartRef>SI:SI0:ServiceLink:00000000-1177-0003-0011-28bf00112906:IJPP</JourneyPartRef></JourneyPartInfo>
+          <JourneyPartInfo><JourneyPartRef>SI:SI0:ServiceLink:00000000-1177-0003-0011-8e1b001128bf:IJPP</JourneyPartRef></JourneyPartInfo>
+          <JourneyPartInfo><JourneyPartRef>SI:SI0:ServiceLink:00000000-1177-0003-0011-46dc00118e1b:IJPP</JourneyPartRef></JourneyPartInfo>
+          <JourneyPartInfo><JourneyPartRef>SI:SI0:ServiceLink:00000000-1177-0003-0011-46de001146dc:IJPP</JourneyPartRef></JourneyPartInfo>
+          <JourneyPartInfo><JourneyPartRef>SI:SI0:ServiceLink:00000000-1177-0003-0011-4781001146de:IJPP</JourneyPartRef></JourneyPartInfo>
+          <JourneyPartInfo><JourneyPartRef>SI:SI0:ServiceLink:00000000-1177-0003-0011-43a900114781:IJPP</JourneyPartRef></JourneyPartInfo>
+          <JourneyPartInfo><JourneyPartRef>SI:SI0:ServiceLink:00000000-1177-0003-0011-338b001143a9:IJPP</JourneyPartRef></JourneyPartInfo>
+          <JourneyPartInfo><JourneyPartRef>SI:SI0:ServiceLink:00000000-1177-0003-0011-46bb0011338b:IJPP</JourneyPartRef></JourneyPartInfo>
+          <JourneyPartInfo><JourneyPartRef>SI:SI0:ServiceLink:00000000-1177-0003-0011-4790001146bb:IJPP</JourneyPartRef></JourneyPartInfo>
+          <JourneyPartInfo><JourneyPartRef>SI:SI0:ServiceLink:00000000-1177-0003-0011-1adf00114790:IJPP</JourneyPartRef></JourneyPartInfo>
+          <JourneyPartInfo><JourneyPartRef>SI:SI0:ServiceLink:00000000-1177-0003-0011-cafd00111adf:IJPP</JourneyPartRef></JourneyPartInfo>
+          <JourneyPartInfo><JourneyPartRef>SI:SI0:ServiceLink:00000000-1177-0003-0011-cb3f0011cafd:IJPP</JourneyPartRef></JourneyPartInfo>
+          <JourneyPartInfo><JourneyPartRef>SI:SI0:ServiceLink:00000000-1177-0003-0011-cb410011cb3f:IJPP</JourneyPartRef></JourneyPartInfo>
+          <JourneyPartInfo><JourneyPartRef>SI:SI0:ServiceLink:00000000-1177-0003-0011-cb280011cb41:IJPP</JourneyPartRef></JourneyPartInfo>
+          <JourneyPartInfo><JourneyPartRef>SI:SI0:ServiceLink:00000000-1177-0003-0011-cb0f0011cb28:IJPP</JourneyPartRef></JourneyPartInfo>
+          <JourneyPartInfo><JourneyPartRef>SI:SI0:ServiceLink:00000000-1177-0003-0011-caff0011cb0f:IJPP</JourneyPartRef></JourneyPartInfo>
+          <JourneyPartInfo><JourneyPartRef>SI:SI0:ServiceLink:00000000-1177-0003-0011-cb090011caff:IJPP</JourneyPartRef></JourneyPartInfo>
+          <JourneyPartInfo><JourneyPartRef>SI:SI0:ServiceLink:00000000-1177-0003-0011-cb0d0011cb09:IJPP</JourneyPartRef></JourneyPartInfo>
+          <JourneyPartInfo><JourneyPartRef>SI:SI0:ServiceLink:00000000-1177-0003-0011-cb310011cb0d:IJPP</JourneyPartRef></JourneyPartInfo>
+          <JourneyPartInfo><JourneyPartRef>SI:SI0:ServiceLink:00000000-1177-0003-0011-cb1a0011cb31:IJPP</JourneyPartRef></JourneyPartInfo>
+          <JourneyPartInfo><JourneyPartRef>SI:SI0:ServiceLink:00000000-1177-0003-0011-cb150011cb1a:IJPP</JourneyPartRef></JourneyPartInfo>
+          <JourneyPartInfo><JourneyPartRef>SI:SI0:ServiceLink:00000000-1177-0003-0011-cb270011cb15:IJPP</JourneyPartRef></JourneyPartInfo>
+          <JourneyPartInfo><JourneyPartRef>SI:SI0:ServiceLink:00000000-1177-0003-0011-33c50011cb27:IJPP</JourneyPartRef></JourneyPartInfo>
+        </JourneyParts>
+      </MonitoredVehicleJourney>
+    </VehicleActivity>
+  </VehicleMonitoringDelivery>
+</ServiceDelivery>

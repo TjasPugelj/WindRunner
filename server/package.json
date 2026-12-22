@@ -1,0 +1,17 @@
+{
+  "name": "windrunner-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Small backend for WindRunner: works out live delays from the NAP SIRI API and keeps the NAP login off the phone.",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/index.mjs",
+    "dev": "node --watch --env-file-if-exists=.env src/index.mjs",
+    "test": "node --test test/"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "fast-xml-parser": "^5.12.1",
+    "fflate": "^0.8.2"
+  }
+}
