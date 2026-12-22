@@ -1,4 +1,4 @@
-# WindRunner 🌬️
+# WindRunner
 
 An open-source public transport app for Slovenia: **SŽ trains** and **Nomago buses** in one place.
 
