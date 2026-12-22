@@ -10,6 +10,13 @@
       "supportsTablet": true
     },
     "android": {
+      "package": "io.github.tjaspugelj.windrunner",
+      "versionCode": 1,
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ],
       "adaptiveIcon": {
         "backgroundColor": "#3D5AFE",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -53,6 +60,12 @@
       ]
     ],
     "scheme": "windrunner",
-    "backgroundColor": "#F1F4FA"
+    "backgroundColor": "#F1F4FA",
+    "extra": {
+      "eas": {
+        "projectId": "d65a7cd7-816e-40fe-b034-6412adf4e540"
+      }
+    },
+    "owner": "t-studios"
   }
 }

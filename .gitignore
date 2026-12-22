@@ -4,9 +4,9 @@
 !/.gitignore
 !/README.md
 !/LICENSE
-!/docs/
-!/app/
-!/server/
+!/docs
+!/app
+!/server
 
 node_modules/
 .env

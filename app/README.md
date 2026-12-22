@@ -39,6 +39,13 @@ npx expo start --tunnel ngrok  # works from any network
 ```
 Open **Expo Go** on Android and scan the QR code.
 
+## Build an APK
+```powershell
+npx eas-cli@latest build -p android -e apk
+```
+Expo builds it on its servers (settings in `eas.json`). In your own copy, first change `owner`, `extra.eas.projectId` and
+`android.package` in `app.json` to your own. Raise `version` and `android.versionCode` for every new release.
+
 ## Refresh the timetable
 ```powershell
 npm run build-data              # downloads https://dujpp.si/gtfs/dujpp-ijpp.zip (~40 MB) to data/raw/
