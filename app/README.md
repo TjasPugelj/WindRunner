@@ -9,10 +9,11 @@ Built with Expo (SDK 58), Expo Router and TypeScript. Works offline because the 
 ## Features
 - **Connection A → B**: direct trips, or also journeys with one change. It shows the whole day, opens at the next departure and greys out trips that have
   already left. Swipe sideways or use the day pills for another day. Tap ☆ to save the route.
-- **Transfers** button on the results: off by default (Settings can change that), and it turns itself on when a day has no
-  direct trip but does have journeys with a change. Allows 3 min for a change plus walking time between stations of the same
-  town, waits of up to 2 h, and leaves out changes that aren't better than the direct trips. See `findWithChange` in
-  `staticProvider.ts`. Tapping such a result shows both rides and the change; a delay that endangers the change is marked red.
+- **Transfers** button on the results and for each saved route: off by default (Settings can change that). It turns itself
+  on when a day has no direct ride, or once today's last direct ride has left. A saved route remembers what you
+  picked. Allows 3 min for a change plus walking time between stations of the same town, waits of up to 2 h, and leaves out
+  changes that aren't better than the direct trips. See `findWithChange` in `staticProvider.ts`. Tapping such a result shows
+  both rides and the change; a delay that endangers the change is marked red.
 - **Time to the station**: with location allowed, the From field shows how long it takes to get there, and route cards say
   when to leave; rides you can't reach any more turn red. It's an estimate from the straight-line distance (on foot up to
   3 km, otherwise by car, see `src/lib/geo.ts`), worked out on the phone: the location is never sent anywhere. The app asks at

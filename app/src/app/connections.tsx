@@ -60,7 +60,7 @@ export default function ConnectionsScreen() {
   const c = useTheme();
   const { t } = useI18n();
   const insets = useSafeAreaInsets();
-  const params = useLocalSearchParams<{ from?: string; to?: string; focus?: Field; rect?: string; compact?: string; mode?: string }>();
+  const params = useLocalSearchParams<{ from?: string; to?: string; focus?: Field; rect?: string; compact?: string; mode?: string; transfers?: string }>();
   const navigation = useNavigation() as unknown as BackNavigation;
   const { width: W } = useWindowDimensions();
   const H = insets.top + WHERE_PANEL_BODY;
@@ -76,12 +76,20 @@ export default function ConnectionsScreen() {
   const [from, setFrom] = useState<Stop | null>(() => (params.from ? provider.getStop(params.from) ?? null : null));
   const [to, setTo] = useState<Stop | null>(() => (params.to ? provider.getStop(params.to) ?? null : null));
   const [filter, setFilter] = useState<ModeFilterValue>(() => (params.mode === 'train' || params.mode === 'bus' ? params.mode : 'all'));
-  // Transfers button: null = not touched for this search, so the Settings default (or auto-on) applies.
+  // What the star saves is what you see: with the Train filter on, the card shows only trains.
+  const shownRoute: FavRoute | null = from && to ? { from: from.id, to: to.id, ...(filter !== 'all' && { mode: filter }) } : null;
+  const savedRoute = shownRoute && routes.find((r) => routeKey(r) === routeKey(shownRoute));
+  // Transfers button: null = not touched for this search, so the saved route, Settings or auto-on decides.
   const { transfers: transfersDefault } = useSettings();
   const pairKey = `${from?.id}|${to?.id}`;
   const [transfersPick, setTransfersPick] = useState<{ pair: string; on: boolean } | null>(null);
   const picked = transfersPick?.pair === pairKey ? transfersPick.on : null;
-  const transfers: Transfers = (picked ?? transfersDefault) ? 'on' : picked === false ? 'off' : 'auto';
+  const cardHadChange = params.transfers === '1' && pairKey === `${params.from}|${params.to}`; // opened from a card with a change on it
+  const transfers: Transfers = (picked ?? (cardHadChange || (savedRoute?.transfers ?? transfersDefault))) ? 'on' : picked === false ? 'off' : 'auto';
+  const pickTransfers = (on: boolean) => {
+    setTransfersPick({ pair: pairKey, on });
+    if (savedRoute) addRoute({ ...savedRoute, transfers: on }); // its card on the home screen follows
+  };
   // Travel day: today by default (follows midnight), or Tomorrow / a calendar date once picked.
   const [pickedDay, setPickedDay] = useState<number | null>(null);
   const day = pickedDay ?? now.day;
@@ -260,10 +268,14 @@ export default function ConnectionsScreen() {
   useEffect(() => {
     if (!from || !to) return; // nothing to search yet; `shown` hides old results
     let cancelled = false;
-    provider.findJourneys(from.id, to.id, day, 0, { modes: modesFor(filter), limit: 500, transfers })
+    const find = (how: Transfers) => provider.findJourneys(from.id, to.id, day, 0, { modes: modesFor(filter), limit: 500, transfers: how });
+    // auto: also when the last direct ride of today has left
+    const left = (j: Journey) => j.dep + Math.max(0, j.legs[0].delayMinutes ?? 0) < now.min;
+    find(transfers)
+      .then((list) => (transfers === 'auto' && day === now.day && list.every(left) ? find('on') : list))
       .then((list) => { if (!cancelled) setFound({ search: [from.id, to.id, filter, day, transfers].join('|'), trip: `${from.id}|${to.id}|${day}`, list }); });
     return () => { cancelled = true; };
-  }, [from, to, filter, day, transfers, live, now.min]); // now.min: every minute, so delays stay fresh
+  }, [from, to, filter, day, transfers, live, now.day, now.min]); // now.min: every minute, so delays stay fresh
 
   // After a new search, scroll so the first connection that hasn't left yet is at the top.
   useEffect(() => {
@@ -280,14 +292,17 @@ export default function ConnectionsScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only on a new search, not every clock tick
   }, [found?.search]);
 
-  // Star: save / unsave this A -> B as a card on the home screen. It saves what you see: with the
-  // Train filter on, the card shows only trains.
-  const shownRoute: FavRoute | null = from && to ? { from: from.id, to: to.id, ...(filter !== 'all' && { mode: filter }) } : null;
-  const saved = !!shownRoute && routes.some((r) => routeKey(r) === routeKey(shownRoute));
+  // Star: save / unsave this A -> B as a card on the home screen.
+  const saved = !!savedRoute;
   const toggleSaved = () => {
     if (!shownRoute) return;
     hapticTap();
-    if (saved) removeRoute(shownRoute); else addRoute(shownRoute);
+    if (savedRoute) {
+      if (savedRoute.transfers !== undefined) setTransfersPick({ pair: pairKey, on: savedRoute.transfers }); // the list stays as it is
+      removeRoute(savedRoute);
+    } else {
+      addRoute({ ...shownRoute, ...(picked !== null && { transfers: picked }) });
+    }
   };
 
   const field = (which: Field, stop: Stop | null, label: string) => {
@@ -443,7 +458,7 @@ export default function ConnectionsScreen() {
               on={transfersOn}
               label={t.transfers}
               icon="transit-transfer"
-              onPress={() => { hapticTap(); setTransfersPick({ pair: pairKey, on: !transfersOn }); }}
+              onPress={() => { hapticTap(); pickTransfers(!transfersOn); }}
             />
           </ScrollView>
         )}
@@ -466,7 +481,7 @@ export default function ConnectionsScreen() {
                   : !provider.hasService(day) ? <EmptyState icon="calendar-remove" text={t.noService} />
                     : transfers === 'off' ? (
                       <EmptyState icon="map-marker-off-outline" title={t.noConnectionsTitle} text={t.noConnectionsDay}>
-                        <Button label={t.showTransfers} icon="transit-transfer" onPress={() => setTransfersPick({ pair: pairKey, on: true })} />
+                        <Button label={t.showTransfers} icon="transit-transfer" onPress={() => pickTransfers(true)} />
                       </EmptyState>
                     ) : <EmptyState icon="map-marker-off-outline" title={t.noJourneysTitle} text={t.noJourneysDay} />
           }

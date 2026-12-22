@@ -136,7 +136,10 @@ export default function Home() {
               compact={compact}
               route={r}
               now={now}
-              onPress={() => router.push({ pathname: '/connections', params: { from: r.from, to: r.to, ...(r.mode && { mode: r.mode }) } })}
+              onPress={(withChange) => router.push({
+                pathname: '/connections',
+                params: { from: r.from, to: r.to, ...(r.mode && { mode: r.mode }), ...(withChange && { transfers: '1' }) },
+              })}
               onLongPress={() => { hapticPickUp(); startDrag(); }}
             />
           )}

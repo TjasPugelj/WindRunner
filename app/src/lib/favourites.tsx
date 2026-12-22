@@ -11,13 +11,17 @@ const ROUTES_KEY = 'favouriteRoutes.v1';
 const RECENT_KEY = 'recentStops.v1';
 const MAX_RECENT = 8;
 
-/** A saved A -> B pair shown as a card on the home screen. `mode`: only trains or only buses; without it, both. */
-export type FavRoute = { from: string; to: string; mode?: Mode };
+/**
+ * A saved A -> B pair shown as a card on the home screen. `mode`: only trains or only buses; without it, both.
+ * `transfers`: also show journeys with a change; without it, whatever Settings says.
+ */
+export type FavRoute = { from: string; to: string; mode?: Mode; transfers?: boolean };
 
 type Ctx = {
   /** False until everything has been read from storage (so we don't flash "nothing saved yet"). */
   loaded: boolean;
   routes: FavRoute[];
+  /** Save a route; one that's already saved keeps its place and takes over the new `transfers`. */
   addRoute: (r: FavRoute) => void;
   removeRoute: (r: FavRoute) => void;
   /** Reorder: move the card at index `from` to index `to`. */
@@ -60,8 +64,7 @@ export function FavouritesProvider({ children }: { children: ReactNode }) {
 
   const addRoute = useCallback((r: FavRoute) => {
     setRoutes((prev) => {
-      if (prev.some((x) => sameRoute(x, r))) return prev; // no duplicates
-      const next = [...prev, r];
+      const next = prev.some((x) => sameRoute(x, r)) ? prev.map((x) => (sameRoute(x, r) ? r : x)) : [...prev, r]; // no duplicates
       store(ROUTES_KEY, next);
       return next;
     });

@@ -5,7 +5,7 @@
 import { memo, useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { provider } from '../data/provider';
-import type { Connection, Journey } from '../data/types';
+import type { Connection, Journey, Transfers } from '../data/types';
 import { routeKey, type FavRoute } from '../lib/favourites';
 import { tooLate } from '../lib/geo';
 import { changeAtRisk } from '../lib/journey';
@@ -21,17 +21,26 @@ import { Countdown, Icon, LineBadge, ModeIcon, Mono, T, Ticket } from './ui';
 /** A journey plus how many minutes until it leaves (works across midnight). */
 type Upcoming = { trip: Journey; conn: Connection; minutesAway: number; tomorrow: boolean };
 
+/** The next `count` journeys on `day`. Without `transfers`, a change only fills in after the last direct ride of the day. */
+async function journeysOn(route: FavRoute, day: number, fromMin: number, count: number, transfers: boolean): Promise<Journey[]> {
+  const find = (from: number, how: Transfers) =>
+    provider.findJourneys(route.from, route.to, day, from, { modes: route.mode && [route.mode], limit: count, transfers: how });
+  const list = await find(fromMin, transfers ? 'on' : 'auto');
+  if (transfers || list.length >= count) return list;
+  const last = list[list.length - 1];
+  return [...list, ...await find(last ? last.dep + 1 : fromMin, 'on')].slice(0, count);
+}
+
 /** The next `count` journeys from now: today first, then tomorrow if needed. `conn` is the first ride. */
 async function nextConnections(route: FavRoute, now: When, count: number, transfers: boolean): Promise<Upcoming[]> {
-  const opts = { modes: route.mode && [route.mode], limit: count, transfers: transfers ? 'on' as const : 'auto' as const };
-  const today = await provider.findJourneys(route.from, route.to, now.day, now.min, opts);
+  const today = await journeysOn(route, now.day, now.min, count, transfers);
   const late = (c: Connection) => Math.max(0, c.delayMinutes ?? 0);
   const out: Upcoming[] = today.map((trip) => ({
     trip, conn: trip.legs[0], minutesAway: trip.dep + late(trip.legs[0]) - now.min, tomorrow: false,
   }));
   if (out.length < count) {
     // Not enough left today: look at tomorrow (only trips starting after midnight, to avoid duplicates).
-    const tmr = await provider.findJourneys(route.from, route.to, now.day + 1, 0, opts);
+    const tmr = await journeysOn(route, now.day + 1, 0, count, transfers);
     for (const trip of tmr) {
       const conn = trip.legs[0];
       if (out.length >= count) break;
@@ -48,7 +57,9 @@ export const severalStations = ({ from, to }: FavRoute) =>
   [from, to].some((id) => (provider.getStop(id)?.includes.length ?? 0) > 0);
 
 type RouteCardProps = {
-  route: FavRoute; now: When; onPress?: () => void;
+  route: FavRoute; now: When;
+  /** `withChange`: the card is showing a journey with a change, so the full list should too. */
+  onPress?: (withChange: boolean) => void;
   /** Used on the home screen to pick the card up for reordering. */
   onLongPress?: () => void;
   /** Place in the list; the two callbacks may only depend on this and on `route`. */
@@ -61,14 +72,15 @@ type RouteCardProps = {
 
 /** Memoised (ignoring the callbacks, see `index`), so dragging one card doesn't redraw all of them on the way. */
 export const RouteCard = memo(RouteCardView, (a, b) =>
-  routeKey(a.route) === routeKey(b.route) && a.now === b.now && a.index === b.index
+  routeKey(a.route) === routeKey(b.route) && a.route.transfers === b.route.transfers && a.now === b.now && a.index === b.index
   && a.height === b.height && a.compact === b.compact);
 
 function RouteCardView({ route, now, onPress, onLongPress, height, compact }: RouteCardProps) {
   const c = useTheme();
   const { t } = useI18n();
   const live = useLiveVersion(); // goes up when delays arrive
-  const { transfers } = useSettings();
+  const settings = useSettings();
+  const transfers = route.transfers ?? settings.transfers;
   const [next, setNext] = useState<Upcoming[] | null>(null);
 
   useEffect(() => {
@@ -89,7 +101,7 @@ function RouteCardView({ route, now, onPress, onLongPress, height, compact }: Ro
   const titleSize = roomy ? 23 : 21;
   return (
     <Ticket
-      onPress={onPress}
+      onPress={onPress && (() => onPress(!!next?.some((u) => u.trip.legs.length > 1)))}
       onLongPress={onLongPress}
       height={height}
       compact={compact}

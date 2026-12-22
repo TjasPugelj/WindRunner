@@ -70,7 +70,7 @@ export type Journey = {
   walkMin: number;
 };
 
-/** Journeys with a change: never, always, or only on days without any direct ride. */
+/** Journeys with a change: never, always, or only on days without any direct ride (screens also use 'on' once today's last one has left). */
 export type Transfers = 'off' | 'on' | 'auto';
 
 /** Full stop list of one trip. */
