@@ -31,7 +31,8 @@ export const normalize = (s: string) =>
 // ---------- decode ----------
 type Trip = { route: number; service: number; headsign: string; places: number[]; arr: number[]; dep: number[] };
 
-type Place = Omit<Stop, 'includes' | 'townModes'> & { key: string; busy: number };
+/** `fullName`: only for stops with a shortened town name, e.g. "Sl.Bistrica" -> "Slovenska Bistrica". */
+type Place = Omit<Stop, 'includes' | 'townModes'> & { key: string; busy: number; fullName?: string };
 const stops: Place[] = raw.places.map(([name, lat, lon, m]) => ({
   id: name,
   name,
@@ -58,9 +59,14 @@ const trips: Trip[] = raw.trips.map((t) => {
   return { route: t[0], service: t[1], headsign, places, arr, dep };
 });
 
-/** For each stop: every [tripIndex, positionInTrip] that calls there. */
-const callsAt: [number, number][][] = stops.map(() => []);
-trips.forEach((t, ti) => t.places.forEach((p, i) => { callsAt[p].push([ti, i]); stops[p].busy++; }));
+/** For each stop: every call there, packed into one number (a quarter of a million small arrays would slow down the start). */
+const callsAt: number[][] = stops.map(() => []);
+const CALL = 1000; // tripIndex * CALL + positionInTrip
+const tripOf = (call: number) => Math.floor(call / CALL);
+trips.forEach((t, ti) => {
+  for (let i = 0; i < t.places.length; i++) callsAt[t.places[i]].push(ti * CALL + i);
+});
+stops.forEach((s, i) => { s.busy = callsAt[i].length; });
 
 const modeOfTrip = (t: Trip): Mode => (raw.routes[t.route][3] === 1 ? 'train' : 'bus');
 
@@ -104,16 +110,50 @@ function common(t: Trip) {
 // ---------- towns with more than one main station ----------
 // The train station is called just "Celje", the main bus station "Celje AP" (avtobusna postaja). Someone
 // typing the town name wants both, so a plain town name also covers:
-//   1. "<town> AP" and "<town> ŽP" (the bus stop at the train station)
+//   1. "<town> AP" and "<town> ŽP" (the bus stop at the train station), and the town's bus stop if its name
+//      is shortened: Rogaška Slatina -> "Rog.Slatina"
 //   2. if no regular bus stops at any of these: the town's busiest bus stop, e.g. Šentjur -> "Šentjur/Celju"
 // Picking "Celje AP" itself still means only that station. Small street stops are never added.
 const TOWN_KM = 3;
 const MIN_CALLS = 10; // a "main" bus stop is used by at least this many trips
 
+// Bus stops often shorten the town's name ("Sl.Bistrica", "Ravne na Kor.ZD"); train stations never do.
+const FULL_NAME_KM = 5; // the station can be a bit outside the town
+const words = (name: string) => name.toLowerCase().replace(/\./g, '. ').trim().split(/\s+/);
+const fullNames = new Map<string, number>(); // "Slovenska Bistrica" -> the stop "Sl.Bistrica"
+{
+  const towns = new Map<string, { s: Place; w: string[] }[]>(); // by first letter
+  for (const s of stops) {
+    if (!s.modes.includes('train')) continue;
+    const w = words(s.name);
+    towns.set(w[0][0], [...(towns.get(w[0][0]) ?? []), { s, w }]);
+  }
+  stops.forEach((stop, i) => {
+    if (!stop.name.includes('.') || !stop.modes.includes('bus')) return;
+    const w = words(stop.name);
+    let best: { s: Place; w: string[] } | undefined;
+    for (const town of towns.get(w[0][0]) ?? []) {
+      if (town.w.length > w.length || (best && best.w.length >= town.w.length)) continue;
+      const short = stop.name !== town.s.name && !stop.name.startsWith(town.s.name + ' ');
+      if (short && town.w.every((x, k) => (w[k].endsWith('.') ? x.startsWith(w[k].slice(0, -1)) : x === w[k]))
+        && distanceKm(town.s, stop) <= FULL_NAME_KM) best = town;
+    }
+    if (!best) return;
+    // the town in full + the rest of the stop's own name, e.g. "ŽP"
+    let at = 0;
+    for (const x of w.slice(0, best.w.length)) at = stop.name.toLowerCase().indexOf(x, at) + x.length;
+    stop.fullName = `${best.s.name} ${stop.name.slice(at).trim()}`.trim();
+    if (!fullNames.has(stop.fullName)) fullNames.set(stop.fullName, i);
+  });
+}
+
 const isBus = (t: Trip) => modeOfTrip(t) === 'bus';
 /** Regular buses call here (rail replacement buses run by SŽ don't count). */
 const hasRegularBus = (p: number) =>
-  callsAt[p].some(([ti]) => isBus(trips[ti]) && raw.operators[raw.routes[trips[ti].route][2]] !== 'SŽ');
+  callsAt[p].some((call) => {
+    const trip = trips[tripOf(call)];
+    return isBus(trip) && raw.operators[raw.routes[trip.route][2]] !== 'SŽ';
+  });
 
 const townCache = new Map<number, number[]>();
 /** Indexes of the stations a search for stop `p` covers; `p` itself is always the first. */
@@ -122,11 +162,15 @@ function stationsOf(p: number): number[] {
   if (!group) {
     const town = stops[p];
     const near = (i: number) => stops[i].busy > 0 && distanceKm(town, stops[i]) <= TOWN_KM;
-    group = [p, ...['AP', 'ŽP'].map((x) => stopIndexById.get(`${town.name} ${x}`)).filter((i) => i !== undefined).filter(near)];
+    group = [p, ...['AP', 'ŽP'].map((x) => stopIndexById.get(`${town.name} ${x}`) ?? fullNames.get(`${town.name} ${x}`))
+      .filter((i) => i !== undefined).filter(near)];
+    const short = fullNames.get(town.name);
+    if (short !== undefined && stops[short].busy > 0) group.push(short);
     if (town.modes.includes('train') && !group.some(hasRegularBus)) {
       let main = -1;
       stops.forEach((s, i) => {
-        if ((s.name.startsWith(town.name + ' ') || s.name.startsWith(town.name + '/'))
+        const name = s.fullName ?? s.name;
+        if ((name.startsWith(town.name + ' ') || name.startsWith(town.name + '/'))
           && s.busy >= MIN_CALLS && s.busy > (main < 0 ? 0 : stops[main].busy) && near(i) && hasRegularBus(i)) main = i;
       });
       if (main >= 0) group.push(main);
@@ -138,7 +182,7 @@ function stationsOf(p: number): number[] {
 
 /** Internal place -> the Stop the screens see. */
 function toStop(p: number): Stop {
-  const { key: _k, busy: _b, ...s } = stops[p];
+  const { key: _k, busy: _b, fullName: _f, ...s } = stops[p];
   const group = stationsOf(p);
   const has = (m: Mode) => group.some((i) => stops[i].modes.includes(m));
   return { ...s, includes: group.slice(1).map((i) => stops[i].name), townModes: (['bus', 'train'] as Mode[]).filter(has) };
@@ -232,7 +276,7 @@ function slicer() {
 async function findWithChange(from: number[], to: number[], day: DayNumber, direct: Connection[], modes?: Mode[]): Promise<Journey[]> {
   const breathe = slicer();
   const allowed = (t: Trip) => !modes || modes.includes(modeOfTrip(t));
-  const tripsAt = (places: number[]) => new Set(places.flatMap((p) => callsAt[p].map(([ti]) => ti)));
+  const tripsAt = (places: number[]) => new Set(places.flatMap((p) => callsAt[p].map(tripOf)));
 
   // 1. every way to board a ride that ends in `to`, grouped by the stop where you board
   const boardings = new Map<number, Ride[]>();
@@ -342,7 +386,7 @@ export const staticProvider: TransitProvider = {
       if (s.busy === 0) continue;
       if (s.key.startsWith(q)) starts.push(s);
       else if (new RegExp(`[ /(-]${q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`).test(s.key)) wordStarts.push(s);
-      else if (s.key.includes(q)) contains.push(s);
+      else if (s.key.includes(q) || (s.fullName && normalize(s.fullName).startsWith(q))) contains.push(s);
     }
     // within each group: the exact name, then town names that cover several stations, then busier stops first
     // (so "Celje" comes before "Celje AP" and "Celje Lava")
@@ -360,7 +404,9 @@ export const staticProvider: TransitProvider = {
     const p = stopIndexById.get(stopId);
     if (p === undefined) return [];
     const out: Departure[] = [];
-    for (const [ti, i] of callsAt[p]) {
+    for (const call of callsAt[p]) {
+      const ti = tripOf(call);
+      const i = call % CALL;
       const trip = trips[ti];
       if (i === trip.places.length - 1) continue; // trip ends here – not a departure
       const c = common(trip);
@@ -380,7 +426,7 @@ export const staticProvider: TransitProvider = {
     if (!ends) return [];
     const { from, to } = ends;
     const out: Connection[] = [];
-    const candidates = new Set(from.flatMap((p) => callsAt[p].map(([ti]) => ti)));
+    const candidates = new Set(from.flatMap((p) => callsAt[p].map(tripOf)));
     for (const ti of candidates) {
       const trip = trips[ti];
       if (opts.modes && !opts.modes.includes(modeOfTrip(trip))) continue;

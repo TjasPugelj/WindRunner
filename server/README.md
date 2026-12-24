@@ -44,9 +44,9 @@ how many vehicles NAP sent in the last poll.
 
 ## Notes
 - `npm test` runs the tests, including one that puts a fake bus 2 min late on a real Nomago trip.
-- Delays are trains only by default. `LIVE_MODES=rail,bus` in `.env` also turns on Nomago buses.
+- Delays are trains only by default. `LIVE_MODES=rail,bus` in `.env` also turns on Nomago and Arriva buses.
 - As of 19 Dec 2026 NAP sends only buses, no SŽ trains. `siri.trains` in `/health` shows when that changes.
 - SIRI request times must be UTC (`Z`). With `+01:00` NAP answers 200 with zero vehicles.
-- Only Nomago and SŽ trips are loaded (same as the app).
+- Only Nomago, Arriva and SŽ trips are loaded (same as the app).
 - SIRI `RecordedAtTime` has no timezone; it is Ljubljana local time.
 - `src/ojp.mjs` is the old OJP client. It's unused: the NAP account has no OJP access.

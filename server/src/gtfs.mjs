@@ -1,5 +1,5 @@
 // Loads the national GTFS timetable (the same ZIP the app is built from) into memory:
-// stops, trips with their stop times, calendars and route shapes – only for Nomago + SŽ.
+// stops, trips with their stop times, calendars and route shapes – only for Nomago, Arriva + SŽ.
 //
 // The ZIP is ~ 150 MB unpacked (shapes.txt alone is 133 MB), so we keep only what we need.
 
@@ -9,7 +9,7 @@ import { buildGeometry } from './geometry.mjs';
 import { weekdayOf } from './time.mjs';
 
 // Same operators as the app (app/scripts/build-data.mjs). Matched in agency_name, case-insensitive.
-const OPERATOR_FRAGMENTS = ['nomago', 'sž - potniški promet', 'sž-potniški promet', 'slovenske železnice'];
+const OPERATOR_FRAGMENTS = ['nomago', 'arriva', 'sž - potniški promet', 'sž-potniški promet', 'slovenske železnice'];
 
 /** Split one CSV line, with "quoted, fields" support. */
 function splitCsv(line) {
@@ -57,7 +57,7 @@ export function loadGtfs(zipPath) {
   const t0 = Date.now();
   const files = unzipSync(new Uint8Array(readFileSync(zipPath)));
 
-  // ---- agencies -> keep Nomago + SŽ ----
+  // ---- agencies -> keep Nomago, Arriva + SŽ ----
   const agencies = new Map();
   eachRow(files['agency.txt'], (c, col) => {
     const name = c[col('agency_name')].toLowerCase();

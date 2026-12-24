@@ -1,7 +1,7 @@
 // WindRunner look: a bright, friendly transport app. Light background, bold colour blocks,
 // rounded shapes. One colour per job so the screen reads at a glance:
 //   indigo  = search / main actions        purple = departures from a stop
-//   sky     = trains (SŽ)                  amber  = buses (Nomago)
+//   sky     = trains (SŽ)                  amber  = buses (Nomago, Arriva)
 //   red     = delays                       yellow = the wind in the logo
 
 import { useColorScheme } from 'react-native';

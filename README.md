@@ -1,6 +1,6 @@
 # WindRunner
 
-An open-source public transport app for Slovenia: **SŽ trains** and **Nomago buses** in one place.
+An open-source public transport app for Slovenia: **SŽ trains**, **Nomago buses** and **Arriva buses** in one place.
 
 <p>
   <img src="docs/home-light.jpg" width="260" alt="Home screen in light mode: search and two saved routes with the next departures">
@@ -12,7 +12,7 @@ An open-source public transport app for Slovenia: **SŽ trains** and **Nomago bu
 - Works offline: the timetable is inside the app
 - Light and dark mode, English and Slovenian
 
-> Not affiliated with Slovenske železnice or Nomago.
+> Not affiliated with Slovenske železnice, Nomago or Arriva.
 > Timetable data: DUJPP / NAP Slovenija, CC BY-SA 4.0.
 
 ## Download

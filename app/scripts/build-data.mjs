@@ -1,14 +1,14 @@
 // WindRunner – timetable builder
 // ---------------------------------------------------------------
 // Downloads the national IJPP GTFS feed (DUJPP / NAP Slovenija, CC BY-SA 4.0),
-// keeps only Nomago buses and SŽ trains, and writes one compact JSON file
+// keeps only SŽ trains and Nomago and Arriva buses, and writes one compact JSON file
 // (assets/data/timetable.json) that the app bundles and reads offline.
 //
 // Usage:
 //   npm run build-data                 -> downloads the latest feed
 //   npm run build-data -- some.zip     -> uses a local ZIP instead
 //
-// Why JSON and not SQLite? The filtered data is ~1-2 MB as JSON (≈0.3 MB gzipped),
+// Why JSON and not SQLite? The filtered data is ~3 MB as JSON (≈0.7 MB gzipped),
 // loads in well under a second on a phone, and needs no native module.
 // A SQLite file with the same data plus indexes would be bigger.
 
@@ -28,6 +28,7 @@ const OUT = join(OUT_DIR, 'timetable.json');
 // Each entry: [short label shown in the app, list of name fragments that match it]
 const OPERATORS = [
   ['Nomago', ['nomago']],
+  ['Arriva', ['arriva']],
   ['SŽ', ['sž - potniški promet', 'sž-potniški promet', 'slovenske železnice']],
 ];
 
@@ -132,7 +133,10 @@ for (const st of parseCsv('stop_times.txt')) {
 
 // ---------- 4. stops (only those used) ----------
 // Stops with exactly the same name (e.g. two platforms of "Celje AP") are merged into one
-// "place", so search shows each station once.
+// "place", so search shows each station once. Two villages that just share a name (Stranje) stay apart:
+// the second one gets the nearest station's name added, e.g. "Stranje (Kamnik)".
+const SAME_PLACE_KM = 10;
+const km = (a, b) => 111.2 * Math.hypot(a.lat - b.lat, (a.lon - b.lon) * Math.cos((a.lat * Math.PI) / 180));
 const allStops = new Map(parseCsv('stops.txt').map((s) => [s.stop_id, s]));
 const usedStopIds = new Set();
 const placeIdx = new Map();
@@ -143,10 +147,12 @@ function placeFor(stopId) {
   if (i !== undefined) return i;
   const s = allStops.get(stopId);
   const name = (s?.stop_name ?? stopId).trim();
-  i = placeIdx.get(name);
+  const here = s && { lat: +s.stop_lat, lon: +s.stop_lon };
+  const sameName = placeIdx.get(name) ?? [];
+  i = sameName.find((j) => !here || !places[j].n || km(here, { lat: places[j].lat / places[j].n, lon: places[j].lon / places[j].n }) <= SAME_PLACE_KM);
   if (i === undefined) {
     i = places.length;
-    placeIdx.set(name, i);
+    placeIdx.set(name, [...sameName, i]);
     places.push({ name, lat: 0, lon: 0, n: 0, modes: 0 });
   }
   if (s) { const p = places[i]; p.lat += +s.stop_lat; p.lon += +s.stop_lon; p.n++; }
@@ -201,6 +207,20 @@ for (const t of trips.values()) {
   }
   outTrips.push(arr);
 }
+
+// Names must be unique (the app uses them as ids), so tell places with the same name apart.
+const middle = (p) => ({ lat: p.lat / (p.n || 1), lon: p.lon / (p.n || 1) });
+for (const [name, same] of placeIdx) {
+  for (const i of same.slice(1)) {
+    const at = middle(places[i]);
+    const towns = places.filter((p) => (p.modes & 2 || / AP$/.test(p.name)) && p.name !== name);
+    const nearest = towns.sort((a, b) => km(at, middle(a)) - km(at, middle(b)))[0].name.replace(/ AP$/, '');
+    const town = placeIdx.has(nearest.split(' ')[0]) ? nearest.split(' ')[0] : nearest; // "Kamnik Graben" -> "Kamnik"
+    places[i].name = `${name} (${town})`;
+    console.log(`  Same name, other place: "${name}" -> "${places[i].name}"`);
+  }
+}
+if (new Set(places.map((p) => p.name)).size !== places.length) throw new Error('Two places still have the same name.');
 
 const feedInfo = parseCsv('feed_info.txt')[0] ?? {};
 const out = {

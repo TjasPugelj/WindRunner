@@ -1,9 +1,9 @@
 # WindRunner 🌬️
 
-An open-source public transport app for Slovenia: **SŽ trains** and **Nomago buses** in one place.
+An open-source public transport app for Slovenia: **SŽ trains**, **Nomago buses** and **Arriva buses** in one place.
 Built with Expo (SDK 58), Expo Router and TypeScript. Works offline because the timetable is bundled in the app.
 
-> Not affiliated with Slovenske železnice or Nomago.
+> Not affiliated with Slovenske železnice, Nomago or Arriva.
 > Timetable data: DUJPP / NAP Slovenija, CC BY-SA 4.0.
 
 ## Features
@@ -52,8 +52,8 @@ Expo builds it on its servers (settings in `eas.json`). In your own copy, first 
 npm run build-data              # downloads https://dujpp.si/gtfs/dujpp-ijpp.zip (~40 MB) to data/raw/
 npm run build-data -- my.zip    # or use a local copy of the feed
 ```
-The script prints every agency in the feed and keeps only those whose name matches Nomago or
-"SŽ - Potniški promet" (see `OPERATORS` in the script). It writes `assets/data/timetable.json` (~1.6 MB, ~0.35 MB gzipped).
+The script prints every agency in the feed and keeps only those whose name matches Nomago, Arriva or
+"SŽ - Potniški promet" (see `OPERATORS` in the script). It writes `assets/data/timetable.json` (~3 MB, ~0.7 MB gzipped).
 
 ## Code layout
 ```

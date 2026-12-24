@@ -34,7 +34,7 @@ if (!existsSync(GTFS_ZIP)) {
   process.exit(1);
 }
 const feed = loadGtfs(GTFS_ZIP);
-// Which vehicles get delays. Trains only by default; LIVE_MODES=rail,bus also turns on Nomago buses.
+// Which vehicles get delays. Trains only by default; LIVE_MODES=rail,bus also turns on Nomago and Arriva buses.
 const LIVE_MODES = (process.env.LIVE_MODES || 'rail').split(',').map((m) => m.trim());
 const live = createLive(feed, { modes: LIVE_MODES });
 
